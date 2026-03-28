@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM - Plan Comptable Bancaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --accent: #edf2f7;
+            --success: #38a169;
+            --danger: #e53e3e;
+            --warning: #dd6b20;
+            --text-main: #2d3748;
+            --text-light: #718096;
+            --white: #ffffff;
+            --bg-color: #f7fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            min-height: 480px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+            min-height: 480px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Home Screen --- */
+        #home-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+        }
+
+        .home-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            margin-bottom: 40px;
+        }
+
+        .stats-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-box p {
+            margin: 5px 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .highlight-score {
+            color: #fbd38d;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .btn-start {
+            background: var(--white);
+            color: var(--primary);
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        /* --- Quiz Screen --- */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: var(--primary);
+            color: var(--white);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .score-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .timer-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: var(--success);
+            transition: width 1s linear, background-color 0.3s ease;
+        }
+
+        .question-area {
+            padding: 40px 30px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-label {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 40px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .option-btn {
+            background: var(--white);
+            border: 2px solid #e2e8f0;
+            padding: 18px 20px;
+            font-size: 1.3rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            color: var(--text-main);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--secondary);
+            background: #ebf8ff;
+            color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background: var(--success);
+            border-color: var(--success);
+            color: var(--white);
+        }
+
+        .option-btn.wrong {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: var(--white);
+        }
+
+        /* --- Success Screen --- */
+        #success-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #38a169, #276749);
+            color: var(--white);
+        }
+
+        #success-screen h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        #success-screen p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        #success-screen .btn-start {
+            color: #276749;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .question-text {
+                font-size: 1.2rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Écran d'accueil -->
+    <div id="home-screen" class="screen active">
+        <div class="home-icon">🏦</div>
+        <h1>Plan Comptable Bancaire</h1>
+        <p class="subtitle">Testez vos connaissances en comptabilité bancaire</p>
+        
+        <div class="stats-box">
+            <p>Dernier Score: <span id="last-score">0</span></p>
+            <p>Meilleur Score: <span id="high-score" class="highlight-score">0</span></p>
+        </div>
+
+        <button class="btn-start" onclick="startQuiz()">Commencer le QCM</button>
+    </div>
+
+    <!-- Écran du QCM -->
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+            <div class="score-display">Score: <span id="current-score">0</span></div>
+            <div class="timer-display">⏱ <span id="time-left">30</span>s</div>
+        </div>
+        
+        <div class="timer-bar-container">
+            <div class="timer-bar" id="timer-bar"></div>
+        </div>
+
+        <div class="question-area">
+            <div class="question-label">Quel est le numéro du compte suivant ?</div>
+            <div class="question-text" id="question-text">Nom du compte ici</div>
+            
+            <div class="options-grid" id="options-grid">
+                <!-- Les options générées ici -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Écran de Félicitations (Victoire) -->
+    <div id="success-screen" class="screen">
+        <div class="home-icon">🏆</div>
+        <h2>Félicitations !</h2>
+        <p>Excellent travail ! Vous avez répondu correctement à toutes les questions avec succès.</p>
+        <p>Votre Score Parfait : <span id="perfect-score" class="highlight-score">0</span></p>
+        <button class="btn-start" onclick="handleGameOver()">Retour à l'accueil</button>
+    </div>
+</div>
+
+<!-- Footer mis à jour -->
+<div class="footer">
+    Développé par MDA & BOUA
+</div>
+
+<script>
+    // --- SYSTÈME AUDIO (Web Audio API) ---
+    let audioCtx;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playTick(timeLeft) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        let freq = 400; // Son normal
+        if(timeLeft <= 5) freq = 800; // Son aigu (plus pressant)
+        else if (timeLeft <= 10) freq = 600; // Son moyen
+
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.01);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.05);
+        
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    function playCorrect() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+        
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.2);
+        
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.2);
+    }
+
+    function playWrong() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+        
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+        
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.3);
+    }
+
+    function playVictory() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+        osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1); // C#5
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2); // E5
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.3); // A5
+        
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
+        gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.4);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6);
+        
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.6);
+    }
+
+    // --- BASE DE DONNÉES DES COMPTES ---
+    const accountsData =[
+        { num: "10", name: "Caisse" },
+        { num: "11", name: "INSTITUT D'EMISSION, TRESOR PUBLIC, COMPTES COURANTS POSTAUX" },
+        { num: "121", name: "Prêts au jour le jour" },
+        { num: "122", name: "Comptes et prêts à terme" },
+        { num: "126", name: "Emprunts au jour le jour" },
+        { num: "127", name: "Comptes et emprunts à terme" },
+        { num: "13", name: "VALEURS RECUES EN PENSION AU JOUR LE JOUR" },
+        { num: "14", name: "VALEURS RECUES EN PENSION A TERME OU ACHETEES FERME" },
+        { num: "15", name: "VALEURS DONNEES EN PENSION AU JOUR LE JOUR" },
+        { num: "16", name: "VALEURS DONNEES EN PENSION A TERME OU VENDUES FERME" },
+        { num: "20", name: "CREDITS A LA CLIENTELE" },
+        { num: "201", name: "Autres crédits à court terme" },
+        { num: "202", name: "Crédits à moyen terme" },
+        { num: "203", name: "Crédits à long terme" },
+        { num: "21", name: "COMPTES DE LA CLIENTELE" },
+        { num: "210", name: "Comptes ordinaires (Comptes Courant)" },
+        { num: "211", name: "Dépôts de garantie" },
+        { num: "215", name: "Comptes créditeurs à terme" },
+        { num: "216", name: "Comptes d'épargne à régime spécial" },
+        { num: "218", name: "Autres sommes dues à la clientèle" },
+        { num: "22", name: "CREANCES RESTRUCTUREES" },
+        { num: "23", name: "CREANCES IMMOBILISEES" },
+        { num: "24", name: "CREANCES DOUTEUSES OU LITIGIEUSES" },
+        { num: "26", name: "BONS DE CAISSE" },
+        { num: "320", name: "Fournisseurs" },
+        { num: "323", name: "Etat et autres collectivités publiques" },
+        { num: "34", name: "SUCCURSALES ET AGENCES LOCALES" },
+        { num: "35", name: "COMPTES DE REGULARISATION" },
+        { num: "350", name: "Charges payées ou comptabilisées d'avance" },
+        { num: "351", name: "Produits à recevoir" },
+        { num: "354", name: "Charges à payer" },
+        { num: "355", name: "Produits perçus d'avance" },
+        { num: "38", name: "TITRES DE PLACEMENT" },
+        { num: "380", name: "Actions" },
+        { num: "383", name: "Obligations" },
+        { num: "385", name: "Autres titres conférant un droit de créance" }
+    ];
+
+    let currentQuestions =[];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timerInterval;
+    let timeLeft = 30;
+    const TIME_LIMIT = 30;
+    const POINTS_PER_QUESTION = 1; 
+
+    let highScore = localStorage.getItem('pcb_highscore') || 0;
+    document.getElementById('high-score').innerText = highScore;
+
+    function shuffleArray(array) {
+        let shuffled =[...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startQuiz() {
+        initAudio(); // Initialisation du son au premier clic
+        score = 0;
+        document.getElementById('current-score').innerText = score;
+        
+        currentQuestions = shuffleArray(accountsData);
+        currentQuestionIndex = 0;
+        
+        showScreen('quiz-screen');
+        loadNextQuestion();
+    }
+
+    function loadNextQuestion() {
+        if (currentQuestionIndex >= currentQuestions.length) {
+            handleVictory(); 
+            return;
+        }
+
+        resetTimer();
+        const currentAccount = currentQuestions[currentQuestionIndex];
+        
+        document.getElementById('question-text').innerText = currentAccount.name;
+
+        let options = [currentAccount];
+        let remainingAccounts = accountsData.filter(acc => acc.num !== currentAccount.num);
+        remainingAccounts = shuffleArray(remainingAccounts);
+        
+        for(let i = 0; i < 3; i++) {
+            options.push(remainingAccounts[i]);
+        }
+        
+        options = shuffleArray(options);
+
+        const optionsGrid = document.getElementById('options-grid');
+        optionsGrid.innerHTML = '';
+        
+        options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option.num;
+            btn.onclick = () => handleAnswer(btn, option.num === currentAccount.num);
+            optionsGrid.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function handleAnswer(selectedBtn, isCorrect) {
+        clearInterval(timerInterval);
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(btn => btn.disabled = true);
+
+        const currentAccount = currentQuestions[currentQuestionIndex];
+
+        if (isCorrect) {
+            playCorrect(); // Son de réponse correcte
+            selectedBtn.classList.add('correct');
+            score += POINTS_PER_QUESTION; 
+            document.getElementById('current-score').innerText = score;
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadNextQuestion();
+            }, 400); 
+        } else {
+            playWrong(); // Son de réponse fausse
+            selectedBtn.classList.add('wrong');
+            allBtns.forEach(btn => {
+                if (btn.innerText === currentAccount.num) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            setTimeout(() => {
+                handleGameOver();
+            }, 1500); // Laisse le temps d'entendre le son et voir l'erreur
+        }
+    }
+
+    function startTimer() {
+        timeLeft = TIME_LIMIT;
+        updateTimerUI();
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            playTick(timeLeft); // Jouer le son du tick chaque seconde
+            updateTimerUI();
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                playWrong(); // Son de l'erreur si le temps est écoulé
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    function updateTimerUI() {
+        document.getElementById('time-left').innerText = timeLeft;
+        const percentage = (timeLeft / TIME_LIMIT) * 100;
+        const timerBar = document.getElementById('timer-bar');
+        timerBar.style.width = `${percentage}%`;
+        
+        if (percentage > 50) {
+            timerBar.style.backgroundColor = 'var(--success)';
+        } else if (percentage > 20) {
+            timerBar.style.backgroundColor = 'var(--warning)';
+        } else {
+            timerBar.style.backgroundColor = 'var(--danger)';
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        document.getElementById('timer-bar').style.width = '100%';
+        document.getElementById('timer-bar').style.backgroundColor = 'var(--success)';
+    }
+
+    function handleTimeOut() {
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(btn => btn.disabled = true);
+        
+        const currentAccount = currentQuestions[currentQuestionIndex];
+        
+        allBtns.forEach(btn => {
+            if (btn.innerText === currentAccount.num) {
+                btn.classList.add('correct');
+            }
+        });
+
+        setTimeout(() => {
+            handleGameOver();
+        }, 1500);
+    }
+
+    function handleVictory() {
+        clearInterval(timerInterval);
+        playVictory(); // Son de victoire
+        updateScores();
+        document.getElementById('perfect-score').innerText = score;
+        showScreen('success-screen');
+    }
+
+    function handleGameOver() {
+        clearInterval(timerInterval);
+        updateScores();
+        showScreen('home-screen');
+    }
+
+    function updateScores() {
+        document.getElementById('last-score').innerText = score;
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('pcb_highscore', highScore);
+            document.getElementById('high-score').innerText = highScore;
+        }
+    }
+
+</script>
+
+</body>
+</html>
